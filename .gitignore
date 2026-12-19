@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+.env
+*.log
+infra/graphhopper/data/*.osm.pbf
+infra/graphhopper/data/graph-cache/
+.DS_Store
+coverage/

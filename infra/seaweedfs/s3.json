@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "hosting_parties_app",
+      "credentials": [
+        {
+          "accessKey": "hosting_parties_s3_key",
+          "secretKey": "hosting_parties_s3_secret"
+        }
+      ],
+      "actions": ["Read", "Write", "List", "Tagging", "Admin"]
+    }
+  ]
+}

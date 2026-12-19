@@ -1,0 +1,34 @@
+:8080 {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	handle /healthz {
+		reverse_proxy backend:8080
+	}
+
+	handle /readyz {
+		reverse_proxy backend:8080
+	}
+
+	handle /auth/* {
+		map {http.request.header.X-Forwarded-Proto} {upstream_proto} {
+			""      {scheme}
+			default {http.request.header.X-Forwarded-Proto}
+		}
+		reverse_proxy keycloak:8080 {
+			header_up X-Forwarded-Proto {upstream_proto}
+		}
+	}
+
+	# Optional media proxy if presigned URLs are rewritten to /media
+	handle_path /media/* {
+		reverse_proxy seaweedfs:8333
+	}
+
+	handle {
+		reverse_proxy frontend:80
+	}
+}

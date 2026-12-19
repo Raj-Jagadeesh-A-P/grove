@@ -1,0 +1,86 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: hosting-parties-backend
+  namespace: hosting-parties
+spec:
+  template:
+    metadata:
+      annotations:
+        # Scale down to zero when idle; autoscale up on incoming HTTP requests
+        autoscaling.knative.dev/min-scale: "0"
+        autoscaling.knative.dev/max-scale: "5"
+        autoscaling.knative.dev/target: "80"
+    spec:
+      containerConcurrency: 80
+      timeoutSeconds: 60
+      containers:
+        - image: ghcr.io/your-org/hosting-parties-backend:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PUBLIC_BASE_URL
+              value: https://parties.example.com
+            - name: CORS_ORIGIN
+              value: https://parties.example.com
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: hosting-parties-secrets
+                  key: DATABASE_URL
+            - name: KEYCLOAK_ISSUER
+              value: https://parties.example.com/auth/realms/hosting-parties
+            - name: KEYCLOAK_JWKS_URL
+              value: http://keycloak.hosting-parties.svc.cluster.local:8080/auth/realms/hosting-parties/protocol/openid-connect/certs
+            - name: S3_ENDPOINT
+              value: http://seaweedfs.hosting-parties.svc.cluster.local:8333
+            - name: S3_BUCKET
+              value: party-photos
+            - name: S3_FORCE_PATH_STYLE
+              value: "true"
+            - name: S3_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hosting-parties-secrets
+                  key: S3_ACCESS_KEY
+            - name: S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hosting-parties-secrets
+                  key: S3_SECRET_KEY
+            - name: INVITE_SIGNING_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hosting-parties-secrets
+                  key: INVITE_SIGNING_SECRET
+            - name: GRAPHHOPPER_URL
+              value: http://graphhopper.hosting-parties.svc.cluster.local:8989
+            - name: GRAPHHOPPER_ENABLED
+              value: "true"
+            - name: SEARCH_ENGINE
+              value: opensearch
+            - name: OPENSEARCH_URL
+              value: http://opensearch.hosting-parties.svc.cluster.local:9200
+            - name: OPENSEARCH_INDEX_PREFIX
+              value: hosting-parties
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

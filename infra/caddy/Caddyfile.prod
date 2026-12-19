@@ -1,0 +1,27 @@
+{$APP_DOMAIN:parties.example.com} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	handle /api/* {
+		reverse_proxy {$BACKEND_UPSTREAM:hosting-parties-backend.hosting-parties.svc.cluster.local} {
+			header_up Host {$BACKEND_HOST:hosting-parties-backend.hosting-parties.svc.cluster.local}
+		}
+	}
+
+	handle /auth/* {
+		reverse_proxy {$KEYCLOAK_UPSTREAM:keycloak.hosting-parties.svc.cluster.local:8080}
+	}
+
+	handle_path /media/* {
+		reverse_proxy {$SEAWEEDFS_UPSTREAM:seaweedfs.hosting-parties.svc.cluster.local:8333}
+	}
+
+	handle {
+		reverse_proxy {$FRONTEND_UPSTREAM:frontend.hosting-parties.svc.cluster.local:80}
+	}
+}

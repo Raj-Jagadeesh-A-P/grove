@@ -1,0 +1,27 @@
+graphhopper:
+  datareader.file: /data/map.osm.pbf
+  graph.location: /data/graph-cache
+  profiles:
+    - name: car
+      weighting: fastest
+      custom_model_files: []
+    - name: bike
+      weighting: fastest
+      custom_model_files: []
+    - name: foot
+      weighting: shortest
+      custom_model_files: []
+  profiles_ch:
+    - profile: car
+    - profile: bike
+    - profile: foot
+
+server:
+  application_connectors:
+    - type: http
+      port: 8989
+      bind_host: 0.0.0.0
+  admin_connectors:
+    - type: http
+      port: 8990
+      bind_host: 127.0.0.1
